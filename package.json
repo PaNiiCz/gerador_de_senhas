@@ -1,6 +1,6 @@
 {
   "name": "luminous-vault",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Gerador e cofre de senhas local",
   "main": "main.js",
   "author": "Rhuan Garcia",
@@ -14,9 +14,13 @@
     "files": [
       "main.js",
       "preload.js",
+      "voice-engine.js",
       "index.html",
       "css/**/*",
       "js/**/*"
+    ],
+    "asarUnpack": [
+      "node_modules/sherpa-onnx-*/**/*"
     ],
     "win": {
       "target": "nsis"
@@ -40,5 +44,8 @@
   "devDependencies": {
     "electron": "^44.8.0",
     "electron-builder": "^26.15.3"
+  },
+  "dependencies": {
+    "sherpa-onnx-node": "^2.0.1"
   }
 }

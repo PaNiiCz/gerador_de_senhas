@@ -22,7 +22,7 @@
             <button class="tab tab--lock" id="lockBtn" title="Bloquear agora">🔒</button>
         </nav>
 
-                <!-- CONFIRMAÇÃO (aparece por cima do card) -->
+        <!-- CONFIRMAÇÃO (aparece por cima do card) -->
         <div class="confirm-overlay" id="confirmOverlay" hidden>
             <div class="confirm-box">
                 <p id="confirmText"></p>
@@ -66,7 +66,25 @@
                         <div class="button-group">
                             <button id="unlockBtn" class="primary">Desbloquear</button>
                         </div>
+                        <div class="button-group">
+                            <button id="voiceBtn" type="button">🎤 Testar microfone</button>
+                        </div>
                         <p class="msg" id="lockMsg"></p>
+                    </div>
+                </section>
+
+                <!-- ========== TELA: TESTE DO MICROFONE (Etapa 1) ========== -->
+                <section id="view-voice" hidden>
+                    <h4>Teste do microfone</h4>
+                    <div class="stack">
+                        <p class="hint">Clique em Iniciar, fale normalmente e veja a barra se mexer.</p>
+                        <div class="mic-meter"><div class="mic-meter-fill" id="micFill"></div></div>
+                        <p class="mic-device" id="micDevice"></p>
+                        <div class="button-group">
+                            <button id="micToggle" class="primary" type="button">Iniciar</button>
+                            <button id="micBack" type="button">Voltar</button>
+                        </div>
+                        <p class="msg" id="micMsg"></p>
                     </div>
                 </section>
 
@@ -156,6 +174,7 @@
     <script src="js/vault.js"></script>
     <script src="js/script.js"></script>
     <script src="js/app.js"></script>
+    <script src="js/voice.js"></script>
 
 </body>
 </html>

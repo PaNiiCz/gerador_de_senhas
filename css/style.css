@@ -695,3 +695,107 @@ body { font-family: "Aeonik Pro Regular", system-ui, "Segoe UI", sans-serif; }
     color: #ddd;
     text-align: center;
 }
+
+/* ========================================
+   VOZ: ETAPA 1 (teste do microfone)
+   ======================================== */
+.mic-meter {
+    height: 0.5rem;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 0.3rem;
+    overflow: hidden;
+}
+
+.mic-meter-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 0.3rem;
+    background: linear-gradient(90deg, #44ff88, #44ffcc);
+    box-shadow: 0 0 12px rgba(68, 255, 136, 0.25);
+    transition: width 0.08s linear;
+}
+
+.mic-meter-fill.hot {
+    background: linear-gradient(90deg, #ffaa44, #ff6644);
+}
+
+.mic-device {
+    margin: 0;
+    min-height: 0.8rem;
+    font-size: 0.5rem;
+    text-align: center;
+    color: #fff6;
+    word-break: break-word;
+}
+
+/* ========================================
+   VOZ: ETAPA 2 (caixa de transcrição)
+   ======================================== */
+.mic-transcript {
+    min-height: 4.5rem;
+    max-height: 6rem;
+    overflow-y: auto;
+    padding: 0.5rem 0.7rem;
+    background: rgba(0, 0, 0, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 0.6rem;
+    box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.4);
+    font-size: 0.65rem;
+    line-height: 1.4;
+    color: #eee;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.1) transparent;
+}
+
+.mic-transcript .line {
+    margin: 0 0 0.3rem 0;
+    word-break: break-word;
+}
+
+.mic-transcript .partial {
+    color: #fff7;
+    font-style: italic;
+}
+
+.mic-transcript .notice {
+    color: #fff6;
+    font-size: 0.55rem;
+}
+
+.mic-transcript .meta {
+    display: block;
+    font-size: 0.45rem;
+    color: #fff5;
+}
+
+/* ========================================
+   VOZ: ETAPA 3 (cadastro e teste da voz)
+   ======================================== */
+.vp-phrase {
+    padding: 0.6rem 0.8rem;
+    background: rgba(0, 0, 0, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 0.6rem;
+    box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.4);
+    text-align: center;
+    font-size: 0.8rem;
+    line-height: 1.4;
+    color: #fff;
+    min-height: 3.2rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.vp-style {
+    display: block;
+    margin-bottom: 0.2rem;
+    font-size: 0.5rem;
+    letter-spacing: 0.05rem;
+    text-transform: uppercase;
+    color: #fff6;
+}
+
+.mic-transcript .ok { color: #44ff88; }
+.mic-transcript .bad { color: #ff8a7a; }

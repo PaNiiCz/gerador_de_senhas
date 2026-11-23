@@ -2,6 +2,7 @@
  * vault.js — cofre criptografado
  * Senha mestra -> PBKDF2-SHA256 (600.000 iterações) -> chave AES-256-GCM.
  * A senha mestra NUNCA é salva. Só o arquivo criptografado vai pro disco.
+ * (O formato do cofre.json não muda com o desbloqueio por voz.)
  */
 const Vault = (() => {
     const ITERATIONS = 600000;
@@ -38,6 +39,16 @@ const Vault = (() => {
         }
     };
 
+    // Avisa o motor de voz (só existe no app Electron). Nunca quebra o cofre se falhar.
+    function voiceHook(name) {
+        try {
+            if (window.voiceAPI && typeof window.voiceAPI[name] === 'function') {
+                const p = window.voiceAPI[name]();
+                if (p && typeof p.catch === 'function') p.catch(() => {});
+            }
+        } catch (e) {}
+    }
+
     async function deriveKey(master, saltBytes, iterations) {
         const base = await crypto.subtle.importKey(
             'raw', enc.encode(master), 'PBKDF2', false, ['deriveKey']
@@ -49,6 +60,19 @@ const Vault = (() => {
             false,
             ['encrypt', 'decrypt']
         );
+    }
+
+    // Mesma derivação, mas devolve os 32 bytes da chave (usado só para ativar a voz)
+    async function deriveBytes(master, saltBytes, iterations) {
+        const base = await crypto.subtle.importKey(
+            'raw', enc.encode(master), 'PBKDF2', false, ['deriveBits']
+        );
+        const bits = await crypto.subtle.deriveBits(
+            { name: 'PBKDF2', salt: saltBytes, iterations, hash: 'SHA-256' },
+            base,
+            256
+        );
+        return new Uint8Array(bits);
     }
 
     // Cada salvamento usa um IV novo (obrigatório no AES-GCM)
@@ -79,6 +103,7 @@ const Vault = (() => {
             key = await deriveKey(master, salt, iter);
             entries = [];
             await persist();
+            voiceHook('wipe');          // cofre novo: a voz antiga não serve mais
         },
 
         async unlock(master) {
@@ -97,6 +122,51 @@ const Vault = (() => {
             }
             key = k;
             salt = s;
+            iter = f.iter;
+            voiceHook('masterOk');      // entrou com a senha mestra: zera as tentativas erradas da voz
+        },
+
+        // Confere a senha mestra e devolve a chave do cofre (base64) para o motor de voz guardar.
+        // NÃO abre o cofre: só valida a senha e devolve os bytes.
+        async exportKeyForVoice(master) {
+            const text = await storage.load();
+            if (!text) throw new Error('NO_VAULT');
+            const f = JSON.parse(text);
+            const raw = await deriveBytes(master, b64.dec(f.salt), f.iter);
+            const k = await crypto.subtle.importKey('raw', raw, { name: 'AES-GCM' }, false, ['decrypt']);
+            try {
+                await crypto.subtle.decrypt(
+                    { name: 'AES-GCM', iv: b64.dec(f.iv) }, k, b64.dec(f.data)
+                );
+            } catch (e) {
+                raw.fill(0);
+                throw new Error('WRONG_PASSWORD');
+            }
+            const out = b64.enc(raw);
+            raw.fill(0);
+            return out;
+        },
+
+        // Abre o cofre com a chave liberada pela voz (sem digitar a senha mestra)
+        async unlockWithKey(keyB64) {
+            const text = await storage.load();
+            if (!text) throw new Error('NO_VAULT');
+            const f = JSON.parse(text);
+            const raw = b64.dec(keyB64);
+            const k = await crypto.subtle.importKey(
+                'raw', raw, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']
+            );
+            raw.fill(0);
+            try {
+                const plain = await crypto.subtle.decrypt(
+                    { name: 'AES-GCM', iv: b64.dec(f.iv) }, k, b64.dec(f.data)
+                );
+                entries = JSON.parse(dec.decode(plain)).entries;
+            } catch (e) {
+                throw new Error('WRONG_KEY');
+            }
+            key = k;
+            salt = b64.dec(f.salt);
             iter = f.iter;
         },
 
@@ -140,6 +210,7 @@ const Vault = (() => {
             }
             await storage.save(text);
             this.lock();
+            voiceHook('wipe');          // backup importado: a chave guardada da voz não serve mais
         }
     };
 })();
