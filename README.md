@@ -3,10 +3,10 @@
 Gerador e **cofre de senhas local** para Windows, com criptografia forte, visual luminoso e **desbloqueio opcional por voz**. Gere senhas fortes, guarde cada uma com título, site e usuário, e abra tudo com uma única senha mestra. Nada sai do seu computador.
 
 <p align="center">
-  <img src="docs/bloqueio.png" width="220" alt="Tela de bloqueio">
+  <img src="docs/bloqueio.png" width="220" alt="Tela de bloqueio com entrada por voz">
+  <img src="docs/voz.png" width="220" alt="Entrar por voz">
   <img src="docs/gerador.png" width="220" alt="Gerador de senhas">
   <img src="docs/cofre.png" width="220" alt="Cofre">
-  <img src="docs/voz.png" width="220" alt="Cadastro de voz">
 </p>
 
 ## ✨ Funcionalidades
