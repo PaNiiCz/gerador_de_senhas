@@ -14,17 +14,23 @@ let mainWindow;
 
 const vaultPath = () => path.join(app.getPath('userData'), 'cofre.json');
 
-// Libera SÓ o microfone (áudio). Câmera e qualquer outra permissão ficam negadas.
+// Libera SÓ o microfone (áudio) e a ESCRITA na área de transferência (botão copiar).
+// Câmera, leitura da área de transferência e qualquer outra permissão ficam negadas.
 function setupPermissions() {
     const ses = session.defaultSession;
 
     ses.setPermissionRequestHandler((_wc, permission, callback, details) => {
+        if (permission === 'clipboard-sanitized-write') {
+            callback(true);
+            return;
+        }
         const types = (details && details.mediaTypes) || [];
         const onlyAudio = permission === 'media' && types.length > 0 && types.every(t => t === 'audio');
         callback(onlyAudio);
     });
 
     ses.setPermissionCheckHandler((_wc, permission, _origin, details) => {
+        if (permission === 'clipboard-sanitized-write') return true;
         return permission === 'media' && !!details && details.mediaType !== 'video';
     });
 }

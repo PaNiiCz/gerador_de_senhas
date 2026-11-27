@@ -1,8 +1,8 @@
 /**
- * voice-engine.js — Etapa 4 (transcrição, cadastro, teste e desbloqueio por voz)
+ * voice-engine.js — transcrição, cadastro, teste e desbloqueio por voz
  * Reconhecimento de fala 100% offline, rodando no processo principal.
  * Usa sherpa-onnx: detecção de voz (Silero VAD), Parakeet TDT v3 (fala) e
- * TitaNet small (impressão digital da voz).
+ * CAM++ 3D-Speaker zh+en (impressão digital da voz).
  * Nada é enviado para a internet e nenhum áudio é salvo.
  */
 const path = require('path');
@@ -28,7 +28,7 @@ const VAD_MIN_SILENCE = 0.5;            // modo transcrição normal
 const VAD_MIN_SILENCE_VOICEPRINT = 1.3; // cadastro, teste e desbloqueio (aguenta pausas entre as palavras)
 
 // ---- AJUSTES DA VOZ ----
-const SPEAKER_THRESHOLD = 0.55;     // PALPITE inicial: precisa ser calibrado com o teste
+const SPEAKER_THRESHOLD = 0.50;     // PROVISÓRIO para o modelo novo: precisa ser calibrado com o teste
 const MIN_SPEAKER_SECONDS = 1.2;    // frases mais curtas que isso não servem para a voz
 const MIN_ENROLL_SAMPLES = 6;       // mínimo de amostras para salvar o cadastro
 const MIN_WORDS_MATCH = 4;          // quantas palavras da frase pedida precisam bater (de 5)
@@ -45,7 +45,10 @@ const FILES = {
     tokens: path.join(ASR_DIR, 'tokens.txt'),
     vad: path.join(MODELS_DIR, 'silero_vad.onnx')
 };
-const SPEAKER_MODEL = path.join(MODELS_DIR, 'nemo_en_titanet_small.onnx');
+const SPEAKER_MODEL = path.join(MODELS_DIR, '3dspeaker_speech_campplus_sv_zh_en_16k-common_advanced.onnx');
+// Identifica qual modelo gerou a voz cadastrada. Se trocar o modelo, mude este nome:
+// a voz antiga deixa de valer e precisa ser cadastrada de novo.
+const SPEAKER_MODEL_ID = 'campplus-zh-en-v1';
 
 let sherpa = null;
 let recognizer = null;
@@ -196,6 +199,11 @@ function loadVoiceprint() {
         const file = voiceFile();
         if (!fs.existsSync(file)) return;
         const json = JSON.parse(safeStorage.decryptString(fs.readFileSync(file)));
+        if (json && json.model !== SPEAKER_MODEL_ID) {
+            // voz cadastrada com outro modelo: não dá para comparar, precisa cadastrar de novo
+            console.log('[voz] cadastro antigo (outro modelo de voz): cadastre a voz de novo');
+            return;
+        }
         if (json && json.v === 1 && Array.isArray(json.embeddings) && json.embeddings.length) {
             voiceprint = json.embeddings.map(e => Float32Array.from(e));
         }
@@ -286,7 +294,11 @@ function enrollCommit(keyB64) {
         meanTop(list.filter((_, j) => j !== i).map(o => dot(e, o)), 3));
 
     try {
-        const vp = safeStorage.encryptString(JSON.stringify({ v: 1, embeddings: list.map(e => Array.from(e)) }));
+        const vp = safeStorage.encryptString(JSON.stringify({
+            v: 1,
+            model: SPEAKER_MODEL_ID,
+            embeddings: list.map(e => Array.from(e))
+        }));
         const kb = safeStorage.encryptString(keyBuf.toString('base64'));
         fs.writeFileSync(voiceFile() + '.tmp', vp);
         fs.writeFileSync(keyFile() + '.tmp', kb);
@@ -736,7 +748,7 @@ function start(sendFn, requestedMode) {
         ? requestedMode : 'transcribe';
     if (mode === 'enroll') enrollTmp = [];
 
-    console.log('[voz] motor Etapa 4 · modo ' + mode);
+    console.log('[voz] motor · modelo de voz ' + SPEAKER_MODEL_ID + ' · modo ' + mode);
 
     // cadastro, teste e desbloqueio toleram pausas maiores entre as palavras
     const wanted = mode === 'transcribe' ? VAD_MIN_SILENCE : VAD_MIN_SILENCE_VOICEPRINT;
